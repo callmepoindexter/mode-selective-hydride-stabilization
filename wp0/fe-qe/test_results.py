@@ -6,6 +6,7 @@ import unittest
 import numpy as np
 
 import gamma
+import librations
 import run
 
 ROOT = Path(__file__).resolve().parent/"results"
@@ -77,6 +78,36 @@ class Benchmark(unittest.TestCase):
         k = -np.kron([[1,-1],[-1,1]],np.eye(3))
         w = gamma._spectrum(k,[2.,2.])["optical_cm1"]
         np.testing.assert_allclose(w,[-521.47]*3,rtol=1e-5)
+
+    def test_rigid_rotations(self):
+        q = librations.rotations()
+        np.testing.assert_allclose(q.T @ q, np.eye(3))
+        np.testing.assert_allclose(q[:9], 0)
+        h = q[9:].reshape(6, 3, 3)
+        np.testing.assert_allclose(h.sum(axis=0), 0)
+        np.testing.assert_allclose(np.einsum("ia,iab->ib", run.AXES, h), 0)
+
+    def test_libration_and_mass_controls(self):
+        for name in CELLS:
+            k = librations.force_constants(ROOT, name)
+            parent = name == "Mg2FeH6"
+            for site in ("Mg", "Al"):
+                rigid, groups = librations.analyze(k, run.POT[site][0])
+                n, freq, h, weight = np.array(groups).T
+                self.assertEqual(n.sum(), 24)
+                self.assertAlmostEqual(weight.sum(), 1)
+                # Spectral second moment equals the directly projected curvature.
+                self.assertAlmostEqual(weight @ (freq**2), rigid**2, places=6)
+                self.assertLess(h[0], .02)
+                low = (227.434, 222.518) if parent else (162.882, 157.325)
+                self.assertAlmostEqual(freq[0], low[site == "Al"], delta=.001)
+                expected = [[392.197, 1]] if parent else [
+                    [325.304, .952658], [836.144, .047342]]
+                np.testing.assert_allclose(np.column_stack([freq, weight])[weight>1.e-8],
+                                           expected, rtol=0, atol=.0005)
+                if parent == (site == "Mg"):
+                    recorded = [float(r["cm_inverse"]) for r in rows("gamma", name)]
+                    np.testing.assert_allclose(np.repeat(freq, n.astype(int)), recorded)
 
 
 if __name__=="__main__":

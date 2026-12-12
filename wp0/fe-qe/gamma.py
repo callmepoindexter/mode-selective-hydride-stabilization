@@ -54,7 +54,7 @@ def _reconstruct(ops, columns):
     return total / weights
 
 
-def _spectrum(k, masses):
+def _optical(k, masses):
     # Enforce the acoustic sum rule before mass weighting. Remove exactly
     # the uniform translations, even when an optical mode is unstable.
     t = np.tile(np.eye(3), (len(masses), 1))
@@ -63,7 +63,12 @@ def _spectrum(k, masses):
     root = np.sqrt(np.repeat(masses, 3))
     dyn = corrected / np.outer(root, root)
     optical = np.linalg.qr(root[:, None] * t, mode="complete")[0][:, 3:]
-    eig = np.linalg.eigvalsh(optical.T @ dyn @ optical)
+    return t, corrected, optical, optical.T @ dyn @ optical
+
+
+def _spectrum(k, masses):
+    t, corrected, _, reduced = _optical(k, masses)
+    eig = np.linalg.eigvalsh(reduced)
     return dict(reciprocity_eV_A2=float(np.max(np.abs(k-k.T))),
                 acoustic_eV_A2=float(np.max(np.abs(k@t))),
                 correction_eV_A2=float(np.max(np.abs(corrected-k))),

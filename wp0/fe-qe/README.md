@@ -34,6 +34,21 @@ The [table](results/electronic.csv) uses D̄ = √(D_total D_H) at E_F, in state
 
 Narrowing the width makes the mesh dependence more pronounced. Avoid using the 12³ narrow-width peak to rank candidates. The band plot uses 19 actual 12³ mesh samples along Γ–X–W–L–Γ, recovered from cubic symmetry and time reversal. The connecting lines illustrate the samples. Each energy zero comes from its own run.
 
+### What softens at Γ?
+
+[Rebuilding both force matrices](librations.py) lets us vary only the mass at site 3 (24.305 or 26.982 u). The other sites, geometry and force constants stay fixed within each row. Frequencies are in cm⁻¹. Bold marks the physical mass choice.
+
+| Force constants | Lowest optical triplet, Mg mass | Lowest optical triplet, Al mass | Rigid FeH₆ libration | Triplets carrying libration weight |
+|---|---:|---:|---:|---|
+| Mg₂FeH₆ | **227.43** | 222.52 | 392.20 | 392.20 (100%) |
+| MgAlFeH₆ | 162.88 | **157.33** | 365.94 | 325.30 (95.27%), 836.14 (4.73%) |
+
+Hydrogen carries just 1.63% and 1.43% of the kinetic weight in the two physical lowest triplets. Changing the cation mass alone shifts these frequencies by about 5 cm⁻¹, far short of the 70 cm⁻¹ difference between materials. The force matrices also differ because chemistry and relaxed geometry change together.
+
+The FeH₆ octahedron can rock about three axes. For each axis **e**, the normalized rigid rotation has displacement **e** × **r̂** / 2 on each H at bond direction **r̂** and zero elsewhere. Collect these three columns in Q. For each group of degenerate mass-weighted eigenvectors V, the share of the rotation subspace is ‖QᵀV‖²_F / 3. Summing within a group avoids dependence on the choice of eigenvectors. The rigid frequency comes from projecting the dynamical matrix onto Q. Its square equals the weighted mean of squared mode frequencies.
+
+The ordered cell has a softer rigid rotation and mixes that motion across two triplets. Both shares and frequencies persist under the mass swap. This harmonic Γ test identifies neither pairing strength nor a hydrogen escape path. [Hagemann and Moyer, Table 4](https://www.unige.ch/sciences/chifi/publis/refs_pdf/ref00054.pdf#page=4) list a parent libration at 460 cm⁻¹ from [Parker et al.](https://doi.org/10.1021/ic970355s). Our 392 cm⁻¹ falls below it. A neutron spectrum can sample wave vectors beyond Γ, so comparing that assignment requires phonon dispersion.
+
 ## Methods and open checks
 
 * **Structure.** The parent starts at a = 6.40 Å and d = 1.56 Å. For the ordered cell we used the paper's rounded Wyckoff positions with Fe at 4b, Mg at 4d, Al at 4c and H at 24f. The initial Fe–H distance is (0.50 − 0.24) × 6.24 Å. [run.py](run.py) varies the cubic edge and octahedral bond length independently to zero pressure and radial force at 6³. The stopping thresholds are 0.25 kbar and 0.0007 eV/Å. Symmetry was constrained. A lower symmetry minimum remains possible.
@@ -48,6 +63,7 @@ From this directory, with Python 3.12, NumPy, spglib and Matplotlib, the followi
 
 ~~~sh
 python -B test_results.py -v
+python -B librations.py
 python -B plot.py
 ~~~
 
@@ -62,6 +78,7 @@ done
 export OMP_NUM_THREADS=1 OPENBLAS_NUM_THREADS=1
 python -B run.py all --jobs 2
 python -B report.py scratch --dest scratch/rebuilt
+python -B librations.py scratch/rebuilt
 python -B plot.py scratch/rebuilt
 ~~~
 
