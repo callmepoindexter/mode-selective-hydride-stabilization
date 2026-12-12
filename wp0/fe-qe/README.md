@@ -49,6 +49,14 @@ The FeH₆ octahedron can rock about three axes. For each axis **e**, the normal
 
 The ordered cell has a softer rigid rotation and mixes that motion across two triplets. Both shares and frequencies persist under the mass swap. This harmonic Γ test identifies neither pairing strength nor a hydrogen escape path. [Hagemann and Moyer, Table 4](https://www.unige.ch/sciences/chifi/publis/refs_pdf/ref00054.pdf#page=4) list a parent libration at 460 cm⁻¹ from [Parker et al.](https://doi.org/10.1021/ic970355s). Our 392 cm⁻¹ falls below it. A neutron spectrum can sample wave vectors beyond Γ, so comparing that assignment requires phonon dispersion.
 
+### Which hydrogen motion mixes with the rotation?
+
+[The inversion control](inversion.py) assigns both cations the Mg mass. Inversion I through Fe reverses polar displacements, exchanges the cation sites and swaps opposite H sites. Comparing the optical matrix D with (D + I D Iᵀ)/2 removes only couplings between motions of opposite parity. The parent spectrum is unchanged. In ordered MgAlFeH₆ the lowest optical triplet moves from 162.88 to 199.64 cm⁻¹.
+
+The partner of the rotation about x is a bend in which both ±y hydrogens move along +x and both ±z hydrogens move along −x. The rotation and bend have opposite inversion parity. The code checks that the pair and its cyclic copies form three equivalent closed blocks. In the ordered cell the coupling magnitude is 126,002 cm⁻². Removing it takes the pair from 325.30 and 836.14 to 365.94 and 819.18 cm⁻¹.
+
+Stiffening just this bend while holding the other force constants fixed cannot restore the parent rotation frequency of 392.20 cm⁻¹. The lower eigenvalue of the two-mode block is bounded above by the unchanged rotational diagonal, corresponding to 365.94 cm⁻¹. This is a harmonic matrix control. It leaves the effects of disorder, pairing and hydrogen diffusion open.
+
 ## Methods and open checks
 
 * **Structure.** The parent starts at a = 6.40 Å and d = 1.56 Å. For the ordered cell we used the paper's rounded Wyckoff positions with Fe at 4b, Mg at 4d, Al at 4c and H at 24f. The initial Fe–H distance is (0.50 − 0.24) × 6.24 Å. [run.py](run.py) varies the cubic edge and octahedral bond length independently to zero pressure and radial force at 6³. The stopping thresholds are 0.25 kbar and 0.0007 eV/Å. Symmetry was constrained. A lower symmetry minimum remains possible.
@@ -62,8 +70,9 @@ The ordered cell has a softer rigid rotation and mixes that motion across two tr
 From this directory, with Python 3.12, NumPy, spglib and Matplotlib, the following commands check the distributed tables and regenerate the figure offline. They launch no simulation workers.
 
 ~~~sh
-python -B test_results.py -v
+python -B -m unittest discover -v
 python -B librations.py
+python -B inversion.py
 python -B plot.py
 ~~~
 
