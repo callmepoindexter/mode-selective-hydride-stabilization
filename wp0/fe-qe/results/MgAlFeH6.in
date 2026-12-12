@@ -1,0 +1,32 @@
+&CONTROL
+ calculation='scf', prefix='feh', pseudo_dir='../pp/', outdir='./',
+ disk_io='low', tprnfor=.true., tstress=.true.
+/
+&SYSTEM
+ ibrav=0, nat=9, ntyp=4, ecutwfc=75, ecutrho=600,
+ nspin=1, occupations='smearing', smearing='mv', degauss=0.015
+/
+&ELECTRONS
+ conv_thr=1.d-8, mixing_beta=0.35, electron_maxstep=120
+/
+ATOMIC_SPECIES
+Fe 55.845 Fe.pbesol-spn-kjpaw_psl.1.0.0.UPF
+Mg 24.305 Mg.pbesol-spnl-kjpaw_psl.1.0.0.UPF
+Al 26.982 Al.pbesol-n-kjpaw_psl.1.0.0.UPF
+H 1.008 H.pbesol-kjpaw_psl.0.1.UPF
+CELL_PARAMETERS angstrom
+0.0000000000 3.0757425000 3.0757425000
+3.0757425000 0.0000000000 3.0757425000
+3.0757425000 3.0757425000 0.0000000000
+ATOMIC_POSITIONS angstrom
+Fe 3.0757425000 3.0757425000 3.0757425000
+Mg 4.6136137500 4.6136137500 4.6136137500
+Al 1.5378712500 1.5378712500 1.5378712500
+H 4.6591095000 3.0757425000 3.0757425000
+H 3.0757425000 4.6591095000 3.0757425000
+H 3.0757425000 3.0757425000 4.6591095000
+H 1.4923755000 3.0757425000 3.0757425000
+H 3.0757425000 1.4923755000 3.0757425000
+H 3.0757425000 3.0757425000 1.4923755000
+K_POINTS automatic
+17 17 17 0 0 0
